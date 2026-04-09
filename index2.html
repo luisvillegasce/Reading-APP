@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UFLI Phonics - Lector de Fonemas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        .container {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        }
+        
+        h1 {
+            color: #1e3a8a;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-size: 1.75rem;
+            font-weight: 900;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #4b5563;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        @media (min-width: 640px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                padding: 2.5rem;
+            }
+            
+            h1 {
+                font-size: 2.25rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                margin-bottom: 2rem;
+            }
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            padding: 0.625rem 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 640px) {
+            .tabs {
+                gap: 0.5rem;
+                margin-bottom: 2rem;
+            }
+            
+            .tab {
+                padding: 0.75rem 1.5rem;
+                font-size: 1rem;
+            }
+        }
+
+        .tab:hover {
+            color: #1e3a8a;
+        }
+
+        .tab.active {
+            color: #1e3a8a;
+            border-bottom-color: #1e3a8a;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .input-group input[type="text"] {
+            width: 100%;
+            padding: 0.875rem;
+            font-size: 1.25rem;
+            border: 3px solid #d1d5db;
+            border-radius: 0.75rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            text-align: center;
+            font-weight: 700;
+        }
+        
+        .input-group input[type="text"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+        }
+
+        @media (min-width: 640px) {
+            .input-group label {
+                font-size: 1.125rem;
+            }
+            
+            .input-group input[type="text"] {
+                padding: 1rem;
+                font-size: 1.75rem;
+            }
+        }
+        
+        .button-group button {
+            transition: transform 0.2s, box-shadow 0.2s;
+            letter-spacing: 0.05em;
+            font-size: 0.875rem;
+            padding: 0.875rem;
+        }
+
+        @media (min-width: 640px) {
+            .button-group button {
+                font-size: 1rem;
+                padding: 1rem;
+            }
+        }
+        
+        .btn-word {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+        
+        .btn-phonics {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .letter-display {
+            text-align: center;
+            margin: 1.5rem 0;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            border-radius: 1rem;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .current-letter {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #1e3a8a;
+            animation: bounce 0.5s ease-in-out;
+        }
+        
+        .phoneme-label {
+            font-size: 1.125rem;
+            color: #ef4444;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        @media (min-width: 640px) {
+            .letter-display {
+                margin: 2rem 0;
+                min-height: 120px;
+            }
+            
+            .current-letter {
+                font-size: 4rem;
+            }
+            
+            .phoneme-label {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .status {
+            text-align: center;
+            padding: 0.625rem;
+            margin-top: 1rem;
+            border-radius: 0.625rem;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        @media (min-width: 640px) {
+            .status {
+                padding: 0.75rem;
+                font-size: 1rem;
+            }
+        }
+        
+        .status.playing {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .examples {
+            margin-top: 1.5rem;
+            padding: 0.875rem;
+            background: #e0f2f1;
+            border-radius: 0.75rem;
+        }
+
+        .examples h4 {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .example-word {
+            display: inline-block;
+            background: white;
+            padding: 0.5rem 0.875rem;
+            margin: 0.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #0f766e;
+            font-size: 0.8125rem;
+            font-weight: 700;
+        }
+        
+        .example-word:hover {
+            background: #0f766e;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        @media (min-width: 640px) {
+            .examples {
+                padding: 1rem;
+            }
+            
+            .examples h4 {
+                font-size: 1rem;
+            }
+            
+            .example-word {
+                padding: 0.5rem 1rem;
+                margin: 0.375rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Typing Exercise Styles */
+        .typing-display {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #1e3a8a;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border: 3px solid #e5e7eb;
+        }
+
+        @media (min-width: 640px) {
+            .typing-display {
+                font-size: 3rem;
+                min-height: 150px;
+                padding: 2rem;
+                margin: 2rem 0;
+            }
+        }
+
+        .typed-letters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.375rem;
+            justify-content: center;
+        }
+
+        @media (min-width: 640px) {
+            .typed-letters {
+                gap: 0.5rem;
+            }
+        }
+
+        .typed-letter {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            animation: letterPop 0.3s ease-out;
+        }
+
+        .typed-letter-char {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #1e3a8a;
+        }
+
+        .typed-letter-phoneme {
+            font-size: 0.75rem;
+            color: #ef4444;
+            font-style: italic;
+            margin-top: 0.25rem;
+        }
+
+        @media (min-width: 640px) {
+            .typed-letter-char {
+                font-size: 3rem;
+            }
+            
+            .typed-letter-phoneme {
+                font-size: 1rem;
+            }
+        }
+
+        @keyframes letterPop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Slider Exercise Styles */
+        .slider-container {
+            margin: 1.5rem 0;
+        }
+
+        @media (min-width: 640px) {
+            .slider-container {
+                margin: 2rem 0;
+            }
+        }
+
+        .word-letters {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding: 1.5rem 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (min-width: 640px) {
+            .word-letters {
+                gap: 1rem;
+                margin-bottom: 2rem;
+                padding: 2rem 0;
+            }
+        }
+
+        .letter-box {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #d1d5db;
+            border-radius: 0.75rem;
+            background: white;
+            position: relative;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 640px) {
+            .letter-box {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+        .letter-box.active {
+            border-color: #3b82f6;
+            background: #dbeafe;
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .letter-box-char {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: #1e3a8a;
+        }
+
+        .letter-box-phoneme {
+            font-size: 0.625rem;
+            color: #ef4444;
+            font-style: italic;
+        }
+
+        @media (min-width: 640px) {
+            .letter-box-char {
+                font-size: 2.5rem;
+            }
+            
+            .letter-box-phoneme {
+                font-size: 0.75rem;
+            }
+        }
+
+        .slider-input {
+            width: 100%;
+            height: 6px;
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #3b82f6 0%, #93c5fd 100%);
+        }
+
+        @media (min-width: 640px) {
+            .slider-input {
+                height: 8px;
+            }
+        }
+
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #1e3a8a;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (min-width: 640px) {
+            .slider-input::-webkit-slider-thumb {
+                width: 30px;
+                height: 30px;
+            }
+        }
+
+        .slider-input::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #1e3a8a;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            border: none;
+        }
+
+        @media (min-width: 640px) {
+            .slider-input::-moz-range-thumb {
+                width: 30px;
+                height: 30px;
+            }
+        }
+
+        .clear-btn {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        @media (min-width: 640px) {
+            .clear-btn {
+                font-size: 1rem;
+            }
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+        
+        .clear-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Lector Fonético UFLI</h1>
+        <div class="subtitle">Ciencia de la Lectura | Sonidos MP3 Puros</div>
+        
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('basic')">🗣️ Básico</button>
+            <button class="tab" onclick="switchTab('typing')">⌨️ Escritura</button>
+            <button class="tab" onclick="switchTab('slider')">🎚️ Deslizador</button>
+        </div>
+
+        <!-- Tab 1: Basic Mode -->
+        <div id="tab-basic" class="tab-content active">
+            <div class="input-group">
+                <label for="wordInput">✏️ Escribe una palabra en inglés:</label>
+                <input type="text" id="wordInput" placeholder="cat, ship, flag..." />
+            </div>
+            
+            <div class="button-group flex gap-3 mt-5">
+                <button class="flex-1 p-4 rounded-xl font-bold text-white btn-word hover:shadow-lg hover:shadow-green-500/50" onclick="speakWord()">
+                    🗣️ Palabra Completa
+                </button>
+                <button class="flex-1 p-4 rounded-xl font-bold text-white btn-phonics hover:shadow-lg hover:shadow-red-500/50" onclick="speakPhonemes()">
+                    🔤 Sonidos (Phonemes)
+                </button>
+            </div>
+            
+            <div class="letter-display" id="letterDisplay">
+                <div class="text-gray-400">Esperando palabra...</div>
+            </div>
+            
+            <div id="status"></div>
+            
+            <div class="examples">
+                <h4 class="font-bold mb-2">✨ Palabras de ejemplo (clic para usar):</h4>
+                <span class="example-word" onclick="useExample('cat')">cat</span>
+                <span class="example-word" onclick="useExample('fish')">fish</span>
+                <span class="example-word" onclick="useExample('yelled')">yelled</span>
+                <span class="example-word" onclick="useExample('ship')">ship</span>
+                <span class="example-word" onclick="useExample('truck')">truck</span>
+                <span class="example-word" onclick="useExample('drum')">drum</span>
+            </div>
+        </div>
+
+        <!-- Tab 2: Typing Exercise -->
+        <div id="tab-typing" class="tab-content">
+            <div class="input-group">
+                <label for="typingInput">⌨️ Escribe letra por letra y escucha cada sonido:</label>
+                <input type="text" id="typingInput" placeholder="Escribe aquí..." autocomplete="off" />
+            </div>
+            
+            <div class="typing-display" id="typingDisplay">
+                <div class="text-gray-400">Comienza a escribir...</div>
+            </div>
+
+            <button class="clear-btn w-full" onclick="clearTyping()">🗑️ Borrar Todo</button>
+            
+            <div id="typingStatus" class="status"></div>
+
+            <div class="examples">
+                <h4 class="font-bold mb-2">💡 Practica con estas palabras:</h4>
+                <span class="example-word" onclick="useTypingExample('dog')">dog</span>
+                <span class="example-word" onclick="useTypingExample('sun')">sun</span>
+                <span class="example-word" onclick="useTypingExample('shop')">shop</span>
+                <span class="example-word" onclick="useTypingExample('frog')">frog</span>
+                <span class="example-word" onclick="useTypingExample('plant')">plant</span>
+            </div>
+        </div>
+
+        <!-- Tab 3: Slider Exercise -->
+        <div id="tab-slider" class="tab-content">
+            <div class="input-group">
+                <label for="sliderWordInput">🎯 Escribe una palabra para deslizar:</label>
+                <input type="text" id="sliderWordInput" placeholder="cat, ship, drum..." />
+                <button class="btn-phonics w-full mt-3 p-3 rounded-xl font-bold text-white" onclick="loadSliderWord()">
+                    ▶️ Cargar Palabra
+                </button>
+            </div>
+            
+            <div class="slider-container">
+                <div class="word-letters" id="wordLetters">
+                    <div class="text-gray-400">Carga una palabra primero...</div>
+                </div>
+                
+                <input type="range" id="letterSlider" class="slider-input" min="0" max="0" value="0" disabled />
+            </div>
+
+            <div id="sliderStatus" class="status"></div>
+
+            <div class="examples">
+                <h4 class="font-bold mb-2">🎵 Palabras para deslizar:</h4>
+                <span class="example-word" onclick="useSliderExample('bat')">bat</span>
+                <span class="example-word" onclick="useSliderExample('ship')">ship</span>
+                <span class="example-word" onclick="useSliderExample('frog')">frog</span>
+                <span class="example-word" onclick="useSliderExample('plant')">plant</span>
+                <span class="example-word" onclick="useSliderExample('truck')">truck</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const BASE_AUDIO_URL = "https://pro360tour.com/audios/"; 
+        let currentAudio = null;
+        let isSpeaking = false;
+        
+        // Elementos del DOM
+        const wordInput = document.getElementById('wordInput');
+        const statusDiv = document.getElementById('status');
+        const letterDisplay = document.getElementById('letterDisplay');
+        const typingInput = document.getElementById('typingInput');
+        const typingDisplay = document.getElementById('typingDisplay');
+        const typingStatus = document.getElementById('typingStatus');
+        const sliderWordInput = document.getElementById('sliderWordInput');
+        const wordLetters = document.getElementById('wordLetters');
+        const letterSlider = document.getElementById('letterSlider');
+        const sliderStatus = document.getElementById('sliderStatus');
+        
+        let sliderPhonemes = [];
+        let lastSliderIndex = -1;
+        
+        const PHONEME_MAPPING = {
+            'a': { folder: 'a', file: 'alphasounds-a.mp3', display: '/ă/' },
+            'e': { folder: 'e', file: 'alphasounds-e.mp3', display: '/ĕ/' },
+            'i': { folder: 'i', file: 'alphasounds-i.mp3', display: '/ĭ/' },
+            'o': { folder: 'o', file: 'alphasounds-o-sh.mp3', display: '/ŏ/' },
+            'u': { folder: 'u', file: 'alphasounds-u-sh.mp3', display: '/ŭ/' },
+            'c': { folder: 'c', file: 'alphasounds-c.mp3', display: '/k/' }, 
+            'g': { folder: 'g', file: 'alphasounds-g.mp3', display: '/g/' },
+            'q': { folder: 'q', file: 'alphasounds-s.mp3', display: '/s/' },
+            's': { folder: 's', file: 'alphasounds-s.mp3', display: '/s/' },
+            'x': { folder: 'x', file: 'alphasounds-x.mp3', display: '/ks/' }, 
+            'y': { folder: 'y', file: 'alphasounds-y.mp3', display: '/y/' },
+            'b': { folder: '', file: 'alphasounds-b.mp3', display: '/b/' },
+            'd': { folder: '', file: 'alphasounds-d.mp3', display: '/d/' },
+            'f': { folder: '', file: 'alphasounds-f.mp3', display: '/f/' },
+            'h': { folder: '', file: 'alphasounds-h.mp3', display: '/h/' },
+            'j': { folder: '', file: 'alphasounds-j.mp3', display: '/j/' },
+            'k': { folder: '', file: 'alphasounds-k.mp3', display: '/k/' },
+            'l': { folder: '', file: 'alphasounds-l.mp3', display: '/l/' },
+            'm': { folder: '', file: 'alphasounds-m.mp3', display: '/m/' },
+            'n': { folder: '', file: 'alphasounds-n.mp3', display: '/n/' },
+            'p': { folder: '', file: 'alphasounds-p.mp3', display: '/p/' },
+            'r': { folder: '', file: 'alphasounds-r.mp3', display: '/r/' },
+            't': { folder: '', file: 'alphasounds-t.mp3', display: '/t/' },
+            'v': { folder: '', file: 'alphasounds-v.mp3', display: '/v/' },
+            'w': { folder: '', file: 'alphasounds-w.mp3', display: '/w/' },
+            'z': { folder: '', file: 'alphasounds-z.mp3', display: '/z/' },
+            'sh': { folder: 'sh', file: 'btalpha-1-sh.mp3', display: '/sh/' },
+            'ch': { folder: 'ch', file: 'btalpha-8-ch.mp3', display: '/ch/' },
+            'th': { folder: 'th', file: 'btalpha-4-th-soft.mp3', display: '/th/' },
+            'ng': { folder: 'ng', file: 'btalpha-9-ng.mp3', display: '/ŋ/' },
+            'oi': { folder: 'oi-oy', file: 'btalpha-11-oy.mp3', display: '/oi/' },
+            'oy': { folder: 'oi-oy', file: 'btalpha-11-oy.mp3', display: '/oi/' },
+            'ou': { folder: 'ou', file: 'btalpha-12-ow.mp3', display: '/ou/' },
+            'ow': { folder: 'ow', file: 'btalpha-12-ow.mp3', display: '/ou/' },
+            'wh': { folder: 'wh', file: 'alphasounds-wh.mp3', display: '/hw/' },
+            'ph': { folder: 'ph', file: 'alphasounds-ph.mp3', display: '/f/' }, 
+            'ck': { folder: '', file: 'alphasounds-k.mp3', display: '/k/' }, 
+            'ai': { folder: 'ai', file: 'alphasounds-ai.mp3', display: '/ā/' }, 
+            'ay': { folder: 'ay', file: 'alphasounds-ay.mp3', display: '/ā/' },
+            'ee': { folder: 'ee', file: 'alphasounds-ee.mp3', display: '/ē/' },
+            'ea': { folder: 'ea', file: 'alphasounds-ea.mp3', display: '/ē/ o /ĕ/' }, 
+            'oa': { folder: 'oa', file: 'alphasounds-oa.mp3', display: '/ō/' },
+            'ar': { folder: 'ar', file: 'alphasounds-ar.mp3', display: '/är/' },
+        };
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Detener cualquier audio
+            cancelPlayback();
+            
+            // Actualizar tabs activos
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+        
+        function showStatus(message, isError = false, targetDiv = statusDiv) {
+            targetDiv.className = isError ? 'status error' : 'status playing';
+            targetDiv.textContent = message;
+            
+            if (!isError) {
+                setTimeout(() => {
+                    if (targetDiv.className === 'status playing') {
+                        targetDiv.textContent = '';
+                        targetDiv.className = '';
+                    }
+                }, 4000);
+            }
+        }
+        
+        function cancelPlayback() {
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+            }
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                currentAudio = null;
+            }
+            isSpeaking = false;
+        }
+
+        function parseWord(word) {
+            const result = [];
+            let i = 0;
+            word = word.toLowerCase();
+            
+            const sortedGraphemes = Object.keys(PHONEME_MAPPING)
+                .filter(k => k.length > 1)
+                .sort((a, b) => b.length - a.length);
+            
+            while (i < word.length) {
+                let found = false;
+                
+                for (const grapheme of sortedGraphemes) {
+                    if (i <= word.length - grapheme.length) {
+                        const segment = word.substring(i, i + grapheme.length);
+                        if (segment === grapheme) {
+                            const mapping = PHONEME_MAPPING[grapheme];
+                            const pathSegment = mapping.folder 
+                                ? mapping.folder + '/' + mapping.file 
+                                : mapping.file; 
+
+                            result.push({
+                                letters: segment,
+                                path: pathSegment,
+                                display: mapping.display
+                            });
+                            i += grapheme.length;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                
+                if (!found) {
+                    const char = word[i];
+                    const mapping = PHONEME_MAPPING[char];
+                    if (mapping) {
+                        const pathSegment = mapping.folder 
+                                ? mapping.folder + '/' + mapping.file 
+                                : mapping.file; 
+
+                         result.push({
+                            letters: char,
+                            path: pathSegment,
+                            display: mapping.display
+                        });
+                    } else {
+                        console.warn(`Carácter no mapeado: ${char}`);
+                    }
+                    i++;
+                }
+            }
+            
+            return result;
+        }
+
+        function playSound(path) {
+            return new Promise((resolve, reject) => {
+                const fullUrl = BASE_AUDIO_URL + path;
+                currentAudio = new Audio(fullUrl);
+                
+                currentAudio.onended = () => {
+                    currentAudio = null;
+                    resolve();
+                };
+
+                currentAudio.onerror = (e) => {
+                    currentAudio = null;
+                    console.error(`Error al cargar: ${fullUrl}`, e);
+                    reject(e);
+                };
+
+                currentAudio.play().catch(reject);
+            });
+        }
+
+        // ==================== BASIC MODE ====================
+        function useExample(word) {
+            wordInput.value = word;
+            wordInput.focus();
+        }
+
+        function speakWord() {
+            const word = wordInput.value.trim();
+            if (!word) {
+                showStatus('Por favor, escribe una palabra primero.', true);
+                return;
+            }
+            
+            cancelPlayback();
+            letterDisplay.innerHTML = `<div class="current-letter">${word.toUpperCase()}</div>`;
+            
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'en-US'; 
+            utterance.rate = 0.9;
+            
+            utterance.onstart = () => {
+                isSpeaking = true;
+                showStatus(`🗣️ Pronunciando palabra: "${word}"`);
+            };
+            
+            utterance.onend = () => {
+                isSpeaking = false;
+                setTimeout(() => { letterDisplay.innerHTML = ''; }, 2000);
+            };
+            
+            utterance.onerror = (e) => {
+                isSpeaking = false;
+                console.error('Error de TTS:', e);
+                showStatus('Error al reproducir el audio de la palabra completa.', true);
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakPhonemes() {
+            const word = wordInput.value.trim();
+            if (!word) {
+                showStatus('Por favor, escribe una palabra primero.', true);
+                return;
+            }
+            
+            cancelPlayback();
+            isSpeaking = true;
+            showStatus(`🔤 Deletreando sonidos de: "${word}"`);
+            
+            const phonemes = parseWord(word);
+            let currentIndex = 0;
+            
+            function speakNextPhoneme() {
+                if (!isSpeaking || currentIndex >= phonemes.length) {
+                    isSpeaking = false;
+                    showStatus('✅ ¡Deletreo completado!');
+                    setTimeout(() => { letterDisplay.innerHTML = ''; }, 2000);
+                    return;
+                }
+
+                const phoneme = phonemes[currentIndex];
+
+                letterDisplay.innerHTML = `
+                    <div class="current-letter">${phoneme.letters.toUpperCase()}</div>
+                    <div class="phoneme-label">${phoneme.display}</div>
+                `;
+                
+                playSound(phoneme.path)
+                    .then(() => {
+                        currentIndex++;
+                        setTimeout(speakNextPhoneme, 600);
+                    })
+                    .catch(() => {
+                        showStatus(`❌ Error con "${phoneme.letters}"`, true);
+                        currentIndex++;
+                        setTimeout(speakNextPhoneme, 600);
+                    });
+            }
+            
+            speakNextPhoneme();
+        }
+
+        // ==================== TYPING MODE ====================
+        let typedPhonemes = [];
+
+        typingInput.addEventListener('input', function(e) {
+            const currentText = e.target.value.toLowerCase();
+            
+            // Si se borró texto, resetear
+            if (currentText.length < typedPhonemes.length) {
+                typedPhonemes = [];
+                typingDisplay.innerHTML = '<div class="text-gray-400">Comienza a escribir...</div>';
+                return;
+            }
+
+            // Si se agregó una nueva letra
+            if (currentText.length > typedPhonemes.length) {
+                const newLetter = currentText[currentText.length - 1];
+                const phonemes = parseWord(newLetter);
+                
+                if (phonemes.length > 0) {
+                    const phoneme = phonemes[0];
+                    typedPhonemes.push(phoneme);
+                    
+                    // Actualizar display
+                    updateTypingDisplay();
+                    
+                    // Reproducir sonido
+                    playSound(phoneme.path).catch(() => {
+                        showStatus(`❌ Error con "${phoneme.letters}"`, true, typingStatus);
+                    });
+                }
+            }
+        });
+
+        function updateTypingDisplay() {
+            if (typedPhonemes.length === 0) {
+                typingDisplay.innerHTML = '<div class="text-gray-400">Comienza a escribir...</div>';
+                return;
+            }
+
+            typingDisplay.innerHTML = `
+                <div class="typed-letters">
+                    ${typedPhonemes.map(p => `
+                        <div class="typed-letter">
+                            <div class="typed-letter-char">${p.letters.toUpperCase()}</div>
+                            <div class="typed-letter-phoneme">${p.display}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function clearTyping() {
+            typingInput.value = '';
+            typedPhonemes = [];
+            typingDisplay.innerHTML = '<div class="text-gray-400">Comienza a escribir...</div>';
+            typingStatus.textContent = '';
+            typingStatus.className = '';
+        }
+
+        function useTypingExample(word) {
+            typingInput.value = '';
+            typedPhonemes = [];
+            typingDisplay.innerHTML = '<div class="text-gray-400">Comienza a escribir...</div>';
+            typingInput.focus();
+            showStatus(`💡 Ahora escribe: "${word}"`, false, typingStatus);
+        }
+
+        // ==================== SLIDER MODE ====================
+        function loadSliderWord() {
+            const word = sliderWordInput.value.trim();
+            if (!word) {
+                showStatus('Por favor, escribe una palabra primero.', true, sliderStatus);
+                return;
+            }
+
+            cancelPlayback();
+            sliderPhonemes = parseWord(word);
+            lastSliderIndex = -1;
+
+            if (sliderPhonemes.length === 0) {
+                showStatus('No se pudo analizar la palabra.', true, sliderStatus);
+                return;
+            }
+
+            // Crear las cajas de letras
+            wordLetters.innerHTML = sliderPhonemes.map((phoneme, index) => `
+                <div class="letter-box" data-index="${index}">
+                    <div class="letter-box-char">${phoneme.letters.toUpperCase()}</div>
+                    <div class="letter-box-phoneme">${phoneme.display}</div>
+                </div>
+            `).join('');
+
+            // Configurar el slider
+            letterSlider.min = 0;
+            letterSlider.max = sliderPhonemes.length - 1;
+            letterSlider.value = 0;
+            letterSlider.disabled = false;
+
+            showStatus(`✅ Palabra cargada: "${word}". Desliza para escuchar cada sonido.`, false, sliderStatus);
+        }
+
+        letterSlider.addEventListener('input', function(e) {
+            const currentIndex = parseInt(e.target.value);
+
+            // Si cambió de letra
+            if (currentIndex !== lastSliderIndex) {
+                // Remover clase active de todas las cajas
+                document.querySelectorAll('.letter-box').forEach(box => {
+                    box.classList.remove('active');
+                });
+
+                // Activar la caja actual
+                const currentBox = document.querySelector(`.letter-box[data-index="${currentIndex}"]`);
+                if (currentBox) {
+                    currentBox.classList.add('active');
+                }
+
+                // Reproducir el sonido
+                if (sliderPhonemes[currentIndex]) {
+                    const phoneme = sliderPhonemes[currentIndex];
+                    
+                    // Cancelar audio anterior si existe
+                    if (currentAudio) {
+                        currentAudio.pause();
+                        currentAudio.currentTime = 0;
+                    }
+
+                    playSound(phoneme.path).catch(() => {
+                        console.error(`Error reproduciendo: ${phoneme.letters}`);
+                    });
+                }
+
+                lastSliderIndex = currentIndex;
+            }
+        });
+
+        function useSliderExample(word) {
+            sliderWordInput.value = word;
+            loadSliderWord();
+        }
+
+        // Event Listeners
+        wordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                speakPhonemes(); 
+            }
+        });
+
+        sliderWordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loadSliderWord();
+            }
+        });
+        
+        window.addEventListener('beforeunload', () => {
+            cancelPlayback();
+        });
+    </script>
+</body>
+</html>
